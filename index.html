@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="acaso"/>
+<meta name="theme-color" content="#0D1B2A"/>
+<title>acaso</title>
+<link rel="preconnect" href="https://api.fontshare.com"/>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700,500,400&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,#root{height:100%;width:100%;background:#0D1B2A}
+body{overflow:hidden;position:fixed;width:100%;font-family:'Inter',system-ui,sans-serif}
+button{font-family:'Inter',system-ui,sans-serif;cursor:pointer}
+input{font-family:'Inter',system-ui,sans-serif}
+.satoshi{font-family:'Satoshi','Inter',sans-serif}
+::-webkit-scrollbar{display:none}
+input::placeholder{color:rgba(255,255,255,0.25)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+const C={
+  bg:'#0D1B2A', bg2:'#0a1520', card:'#0F2133',
+  border:'rgba(255,255,255,0.07)', teal:'#00B2A9', purple:'#7B5BFF',
+  muted:'rgba(255,255,255,0.45)', dim:'rgba(255,255,255,0.15)',
+  grad:'linear-gradient(135deg,#FF7A6B,#7B5BFF)',
+  gradH:'linear-gradient(90deg,#FF7A6B,#00B2A9,#7B5BFF)',
+  coral:'#FF7A6B', pink:'#FF6B9D', green:'#5AC87A',
+};
+const AVC=['#00B2A9','#7B5BFF','#FF7A6B','#FF6B9D','#5AC87A','#4A2DFF'];
+
+// ── DATA ─────────────────────────────────────────────────────────────────
+const CAT_ICONS={
+  arte:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="13.5" cy="6.5" r="0.5" fill={c}/><circle cx="17.5" cy="10.5" r="0.5" fill={c}/><circle cx="8.5" cy="7.5" r="0.5" fill={c}/><circle cx="6.5" cy="12.5" r="0.5" fill={c}/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>,
+  cultura:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+  esportes:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="10" width="3" height="4" rx="1"/><rect x="19" y="10" width="3" height="4" rx="1"/><rect x="4.5" y="8.5" width="3" height="7" rx="1.5"/><rect x="16.5" y="8.5" width="3" height="7" rx="1.5"/><line x1="7.5" y1="12" x2="16.5" y2="12"/></svg>,
+  gastro:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>,
+  musica:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>,
+  bem:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
+  danca:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="5.5"/><circle cx="12" cy="13" r="7.5"/><line x1="5.3" y1="9.5" x2="18.7" y2="9.5"/><line x1="4.5" y1="13" x2="19.5" y2="13"/><line x1="5.3" y1="16.5" x2="18.7" y2="16.5"/><path d="M8.5 5.9 Q6 13 8.5 20.1"/><line x1="12" y1="5.5" x2="12" y2="20.5"/><path d="M15.5 5.9 Q18 13 15.5 20.1"/><path d="M19.5 6 L20 7.3 L21.3 7.8 L20 8.3 L19.5 9.6 L19 8.3 L17.7 7.8 L19 7.3 Z"/><path d="M4 16.5 L4.4 17.5 L5.4 17.9 L4.4 18.3 L4 19.3 L3.6 18.3 L2.6 17.9 L3.6 17.5 Z"/></svg>,
+  natureza:(c,sz=28)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22c0 0 6-6 9-9 1-7 9-11 11-11 0 2-4 10-11 11-3 3-9 9-9 9z"/><path d="M2 22 L11 13"/></svg>,
+};
+
+// Subcategorias unificadas e atualizadas
+const CAT_INFO={
+  arte:{label:'Arte',color:'#00B2A9'},
+  cultura:{label:'Cultura',color:'#7B5BFF'},
+  esportes:{label:'Esportes',color:'#5AC87A'},
+  gastro:{label:'Gastronomia',color:'#FF8C5A'},
+  musica:{label:'Música',color:'#7B5BFF'},
+  bem:{label:'Bem-Estar',color:'#FF6B9D'},
+  danca:{label:'Dança',color:'#00B2A9'},
+  natureza:{label:'Natureza',color:'#5AC87A'},
+};
+const CAT_SUBS={
+  arte:['Fotografia','Cerâmica','Pintura','Escultura','Aquarela','Urban Sketching','Arte de Rua','Ilustração','Gravura','Arte Digital','Crochê','Tricô','Bordado','Macramê','Costura','Patchwork'],
+  cultura:['Teatro','Clube do Livro','Cinema','Idiomas','História Local','Escrita Criativa','Filosofia','Poesia','Debates','Stand-up Comedy'],
+  esportes:['Beach Tennis','Fitness','Ciclismo','Vôlei de Praia','Stand-Up Paddle','Trekking','Natação','Corrida','Escalada','Surf','CrossFit','Calistenia','Funcional','Slackline','Jiu-Jítsu','Boxe','Muay Thai','Capoeira','Judô','Kung Fu','Defesa Pessoal'],
+  gastro:['Culinária Japonesa','Culinária Italiana','Culinária Brasileira','Barismo','Mixologia','Vinho','Panificação','Confeitaria','Charcutaria','Fermentação','Cozinha Vegana'],
+  musica:['Violão','Guitarra','Piano','Bateria','Canto','DJ','Produção Musical','Ukulele','Percussão','Jam Session','Show ao Vivo','Festival','Samba na Pedra','Jazz','MPB','Baile Funk'],
+  bem:['Yoga Hatha','Yoga Vinyasa','Puppy Yoga','Yoga ao Pôr do Sol','Pilates Solo','Pilates Reformer','Yoga','Meditação','Pilates','Aromaterapia','Nutrição','Jardinagem','Respiração','Tai Chi','Acupuntura','Massagem','Terapia em Grupo'],
+  danca:['Samba','Forró','Salsa','Ballet','Contemporâneo','Street Dance','Tango','Zumba','Axé','Reggaeton','K-Pop','Flamenco','Zouk','Pagode','Heels','Pole Dance'],
+  natureza:['Trilhas','Camping','Birdwatching','Surf','Mergulho','Astronomia','Permacultura','SUP','Escalada','Windsurf','Cachoeira','Rapel','Mountain Bike','Arvorismo','Canoagem'],
+};
+
+// Imagens corrigidas e datas baseadas no calendário de Junho e Julho de 2026
+const ALL_ACTS=[
+  {id:1,cats:['musica'],subs:['Jazz','Jam Session'],title:'jazz no armazém cardosão',sub:'jam session · samba-jazz ao vivo',loc:'Laranjeiras',date:'Seg, 8 Jun · 20h',spots:20,price:0,host:'Armazém Cardosão',pp:['M','L','R'],size:20,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=600&auto=format&fit=crop'},
+  {id:2,cats:['musica'],subs:['MPB','Show ao Vivo'],title:'joyce moreno · passarinho urbano',sub:'show especial no teatro ipanema',loc:'Ipanema',date:'Qua, 10 Jun · 20h',spots:60,price:80,host:'Teatro Ipanema',pp:['A','B','C','D'],size:60,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1501386761578-eaa54b08c5e4?w=600&auto=format&fit=crop'},
+  {id:3,cats:['musica'],subs:['MPB'],title:'marina iris no sesc copacabana',sub:'vozes femininas da música brasileira',loc:'Copacabana',date:'Sáb, 6 Jun · 19h30',spots:80,price:0,host:'SESC Copacabana',pp:['E','F','G'],size:80,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&auto=format&fit=crop'},
+  {id:4,cats:['musica'],subs:['Jazz'],title:'itaipava wine & jazz festival',sub:'3ª edição · bosque dos pássaros',loc:'Itaipava',date:'Dom, 7 Jun · 15h',spots:150,price:120,host:'Wine & Jazz Festival',pp:['H','I','J','K'],size:150,gender:'misto',time:'tarde',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1470019693664-1d202d2c0907?w=600&auto=format&fit=crop'},
+  {id:5,cats:['musica'],subs:['Samba na Pedra'],title:'samba de sexta na pedra do sal',sub:'roda de samba com convidado especial',loc:'Centro',date:'Sáb, 13 Jun · 19h',spots:0,price:0,host:'Pedra do Sal',pp:['L','M','N','O'],size:200,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&auto=format&fit=crop'},
+  {id:6,cats:['esportes'],subs:['Beach Tennis'],title:'beach tennis',sub:'iniciantes e intermediários',loc:'Barra',date:'Dom, 7 Jun · 8h',spots:2,price:60,host:'Arena Sunset',pp:['G','H'],size:4,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=600&auto=format&fit=crop'},
+  {id:7,cats:['esportes'],subs:['Surf'],title:'surf para iniciantes',sub:'prancha e instrutor incluídos',loc:'Barra',date:'Seg, 8 Jun · 7h',spots:6,price:130,host:'Escola de Surf RJ',pp:['I','J','K'],size:6,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600&auto=format&fit=crop'},
+  {id:8,cats:['esportes','natureza'],subs:['Trekking','Trilhas'],title:'trilha no parque da tijuca',sub:'nível fácil · 3h de caminhada',loc:'Tijuca',date:'Dom, 14 Jun · 7h30',spots:10,price:0,host:'Trilhas RJ',pp:['L','M','N','O'],size:12,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&auto=format&fit=crop'},
+  {id:9,cats:['esportes'],subs:['CrossFit'],title:'crossfit na praia',sub:'treino funcional ao ar livre',loc:'Flamengo',date:'Dom, 7 Jun · 7h',spots:15,price:35,host:'CrossFit Carioca',pp:['P','Q','R'],size:15,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop'},
+  {id:10,cats:['esportes'],subs:['CrossFit','Funcional'],title:'crossfit · turma feminina',sub:'primeira aula grátis · zona sul',loc:'Botafogo',date:'Qua, 10 Jun · 7h',spots:8,price:0,host:'Box Carioca',pp:['A','C','E','G'],size:10,gender:'mulheres',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1533681904393-9ab6eee7e408?w=600&auto=format&fit=crop'},
+  {id:11,cats:['esportes'],subs:['Jiu-Jítsu'],title:'jiu-jítsu para iniciantes',sub:'kimono incluído na primeira aula',loc:'Barra',date:'Qui, 11 Jun · 19h',spots:12,price:80,host:'Academia Gracie',pp:['S','T','U'],size:12,gender:'misto',time:'noite',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1555597673-b21d5c935865?w=600&auto=format&fit=crop'},
+  {id:12,cats:['esportes'],subs:['Capoeira'],title:'capoeira angola',sub:'roda e aula com mestre local',loc:'Centro',date:'Dom, 14 Jun · 10h',spots:20,price:0,host:'Grupo Capoeira Brasil',pp:['V','W','X'],size:20,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&auto=format&fit=crop'},
+  {id:13,cats:['esportes'],subs:['Muay Thai'],title:'muay thai · turma 50+',sub:'treino adaptado e progressivo',loc:'Tijuca',date:'Qua, 10 Jun · 18h',spots:8,price:70,host:'Fight Club Rio',pp:['Y','Z','A'],size:8,gender:'misto',time:'tarde',level:'iniciante',age:'50+',img:'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=600&auto=format&fit=crop'},
+  {id:14,cats:['danca'],subs:['Forró'],title:'forró para iniciantes',sub:'passos básicos e ritmo',loc:'Lapa',date:'Sáb, 13 Jun · 20h',spots:16,price:35,host:'Clube do Forró',pp:['Q','R','S','T','U','V'],size:20,gender:'misto',time:'noite',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?w=600&auto=format&fit=crop'},
+  {id:15,cats:['danca'],subs:['Samba'],title:'samba de gafieira',sub:'a dança carioca · iniciante',loc:'Centro',date:'Dom, 14 Jun · 16h',spots:12,price:45,host:'Gafieira Estudantina',pp:['W','X','Y','Z'],size:16,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=600&auto=format&fit=crop'},
+  {id:16,cats:['danca'],subs:['K-Pop'],title:'k-pop · aprenda a coreografia',sub:'grupos de dança · iniciantes e intermediários',loc:'Botafogo',date:'Seg, 15 Jun · 14h',spots:15,price:50,host:'K-Dance Rio',pp:['A','B','C'],size:15,gender:'misto',time:'tarde',level:'iniciante',age:'adolescentes',img:'https://images.unsplash.com/photo-1547153760-18cafe1d9bda?w=600&auto=format&fit=crop'},
+  {id:17,cats:['danca'],subs:['Zouk'],title:'zouk · para casais',sub:'conexão e fluidez · todos os níveis',loc:'Ipanema',date:'Qui, 11 Jun · 20h',spots:10,price:60,host:'Studio Conexão',pp:['D','E','F'],size:10,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=600&auto=format&fit=crop'},
+  {id:18,cats:['danca'],subs:['Ballet'],title:'ballet para adultos',sub:'sem experiência prévia necessária',loc:'Flamengo',date:'Qua, 10 Jun · 19h',spots:8,price:90,host:'Escola de Ballet Carioca',pp:['G','H','I'],size:8,gender:'mulheres',time:'noite',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=600&auto=format&fit=crop'},
+  {id:19,cats:['bem'],subs:['Puppy Yoga'],title:'puppy yoga 🐶',sub:'yoga com filhotes para adoção',loc:'Jardim Botânico',date:'Seg, 8 Jun · 10h',spots:12,price:80,host:'Instituto Adote RJ',pp:['J','K','L','M'],size:12,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&auto=format&fit=crop'},
+  {id:20,cats:['bem'],subs:['Yoga ao Pôr do Sol'],title:'yoga ao pôr do sol',sub:'na pedra do arpoador · gratuito',loc:'Ipanema',date:'Sáb, 6 Jun · 17h30',spots:30,price:0,host:'Coletivo Leveza',pp:['N','O','P','Q'],size:30,gender:'misto',time:'tarde',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&auto=format&fit=crop'},
+  {id:21,cats:['bem'],subs:['Yoga Hatha'],title:'yoga para gestantes',sub:'turma exclusiva · especialista em pré-natal',loc:'Lagoa',date:'Dom, 7 Jun · 9h',spots:6,price:85,host:'Studio Mãe Natureza',pp:['R','S'],size:6,gender:'mulheres',time:'manha',level:'todos',age:'maes',img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&auto=format&fit=crop'},
+  {id:22,cats:['bem'],subs:['Pilates Reformer'],title:'pilates reformer 50+',sub:'fortalecimento e mobilidade',loc:'Leblon',date:'Qua, 10 Jun · 10h',spots:6,price:110,host:'Studio Corpo Vivo',pp:['T','U'],size:6,gender:'misto',time:'manha',level:'todos',age:'50+',img:'https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=600&auto=format&fit=crop'},
+  {id:23,cats:['arte'],subs:['Cerâmica'],title:'cerâmica no ateliê',sub:'modelagem a mão · iniciante',loc:'Botafogo',date:'Dom, 7 Jun · 14h',spots:3,price:120,host:'Ateliê da Terra',pp:['M','L','R'],size:6,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&auto=format&fit=crop'},
+  {id:24,cats:['arte'],subs:['Fotografia'],title:'fotografia urbana',sub:'documente a cidade com outro olhar',loc:'Centro',date:'Seg, 8 Jun · 9h',spots:5,price:80,host:'Coletivo Lente',pp:['A','B','C','D'],size:8,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=600&auto=format&fit=crop'},
+  {id:25,cats:['arte'],subs:['Cerâmica'],title:'cerâmica só para mulheres',sub:'turma exclusiva · todas as idades',loc:'Flamengo',date:'Dom, 14 Jun · 11h',spots:5,price:110,host:'Ateliê Feminino',pp:['A','C','E','G'],size:6,gender:'mulheres',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&auto=format&fit=crop'},
+  {id:26,cats:['gastro'],subs:['Culinária Japonesa'],title:'culinária japonesa',sub:'sushis e temakis do zero',loc:'Laranjeiras',date:'Sáb, 20 Jun · 19h',spots:4,price:150,host:'Escola Umami',pp:['P','Q','R'],size:8,gender:'misto',time:'noite',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&auto=format&fit=crop'},
+  {id:27,cats:['gastro'],subs:['Barismo'],title:'barismo & latte art',sub:'do espresso ao latte art',loc:'Santa Teresa',date:'Seg, 8 Jun · 10h',spots:8,price:90,host:'Café das Letras',pp:['S','T'],size:10,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&auto=format&fit=crop'},
+  {id:28,cats:['gastro'],subs:['Mixologia'],title:'noite de mixologia',sub:'drinques clássicos e autorais',loc:'Lapa',date:'Sex, 19 Jun · 19h',spots:10,price:110,host:'Bar Clandestino',pp:['U','V','W'],size:12,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=600&auto=format&fit=crop'},
+  {id:29,cats:['cultura'],subs:['Clube do Livro'],title:'clube do livro',sub:'"Dom Casmurro" · Machado de Assis',loc:'Ipanema',date:'Qua, 17 Jun · 19h30',spots:6,price:0,host:'Livraria da Travessa',pp:['A','B','C','D','E'],size:8,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&auto=format&fit=crop'},
+  {id:30,cats:['cultura'],subs:['Teatro'],title:'workshop de teatro',sub:'improviso e expressão corporal',loc:'Botafogo',date:'Dom, 14 Jun · 15h',spots:8,price:70,host:'Espaço Corpo e Voz',pp:['F','G','H'],size:10,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1503095396549-807759245b35?w=600&auto=format&fit=crop'},
+  {id:31,cats:['natureza'],subs:['Birdwatching'],title:'birdwatching no jardim botânico',sub:'guia especializado · manhã cedo',loc:'Jardim Botânico',date:'Seg, 8 Jun · 7h',spots:8,price:55,host:'Observadores RJ',pp:['A','B','C'],size:8,gender:'misto',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600&auto=format&fit=crop'},
+  {id:32,cats:['arte'],subs:['Crochê'],title:'crochê do zero',sub:'pontos básicos e primeiro projeto',loc:'Santa Teresa',date:'Seg, 15 Jun · 14h',spots:8,price:60,host:'Ateliê Fios & Arte',pp:['A','B','C'],size:8,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1612628414440-234255fb8f38?w=600&auto=format&fit=crop'},
+  {id:33,cats:['arte'],subs:['Crochê'],title:'crochê para mães e filhos',sub:'projetos divertidos para criar juntos',loc:'Botafogo',date:'Dom, 14 Jun · 10h',spots:6,price:70,host:'Ateliê do Coração',pp:['D','E'],size:6,gender:'mulheres',time:'manha',level:'iniciante',age:'maes',img:'https://images.unsplash.com/photo-1590082729938-232d363ed739?w=600&auto=format&fit=crop'},
+  {id:34,cats:['arte'],subs:['Macramê'],title:'macramê · decoração e moda',sub:'peças para casa e acessórios',loc:'Lapa',date:'Dom, 21 Jun · 14h',spots:10,price:75,host:'Coletivo Fio Livre',pp:['F','G','H'],size:10,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&auto=format&fit=crop'},
+  // JULHO 2026
+  {id:35,cats:['musica'],subs:['Show ao Vivo','MPB'],title:'rio das ostras jazz & blues',sub:'maior festival gratuito jazz/blues · América Latina',loc:'Rio das Ostras',date:'Sáb, 18 Jul · 16h',spots:500,price:0,host:'Festival Rio das Ostras',pp:['A','B','C','D','E','F'],size:500,gender:'misto',time:'tarde',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1470019693664-1d202d2c0907?w=600&auto=format&fit=crop'},
+  {id:36,cats:['esportes','natureza'],subs:['Surf','Trekking'],title:'semana de surf na prainha',sub:'circuito + seminários de jiu-jítsu',loc:'Prainha',date:'Sáb, 4 Jul · 8h',spots:30,price:0,host:'Free Surf Weekend',pp:['G','H','I','J'],size:50,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600&auto=format&fit=crop'},
+  {id:37,cats:['bem'],subs:['Puppy Yoga'],title:'puppy yoga · edição julho',sub:'segunda turma · vagas limitadas',loc:'Jardim Botânico',date:'Dom, 12 Jul · 10h',spots:12,price:80,host:'Instituto Adote RJ',pp:['K','L','M'],size:12,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&auto=format&fit=crop'},
+  {id:38,cats:['danca'],subs:['Pagode'],title:'pagode na laje',sub:'samba, pagode e muito suingue',loc:'Madureira',date:'Seg, 6 Jul · 15h',spots:50,price:25,host:'Clube Renascença',pp:['N','O','P','Q'],size:60,gender:'misto',time:'tarde',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?w=600&auto=format&fit=crop'},
+  {id:39,cats:['musica'],subs:['Baile Funk'],title:'baile charme · anos 90 e 2000',sub:'charme, hip-hop e funk carioca',loc:'Madureira',date:'Dom, 5 Jul · 22h',spots:100,price:30,host:'Viaduto de Madureira',pp:['R','S','T','U'],size:100,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&auto=format&fit=crop'},
+  {id:40,cats:['esportes'],subs:['Corrida'],title:'corrida solidária no aterro',sub:'5km e 10km · open to all',loc:'Aterro do Flamengo',date:'Seg, 13 Jul · 7h',spots:200,price:0,host:'Corre pelo Rio',pp:['V','W','X','Y','Z'],size:200,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=600&auto=format&fit=crop'},
+  {id:41,cats:['cultura'],subs:['Stand-up Comedy'],title:'stand-up comedy · noite de estreantes',sub:'show especial com novos talentos',loc:'Botafogo',date:'Sex, 17 Jul · 20h',spots:40,price:30,host:'Cia de Teatro Carioca',pp:['A','B'],size:40,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1503095396549-807759245b35?w=600&auto=format&fit=crop'},
+  {id:42,cats:['esportes'],subs:['Calistenia'],title:'calistenia no parque',sub:'treino livre ao ar livre · todos os sábados',loc:'Catete',date:'Dom, 5 Jul · 9h',spots:20,price:0,host:'Cali Rio',pp:['C','D','E'],size:20,gender:'homens',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=600&auto=format&fit=crop'},
+  {id:43,cats:['bem'],subs:['Terapia em Grupo'],title:'roda de conversa para 50+',sub:'bem-estar emocional e conexões',loc:'Tijuca',date:'Qua, 8 Jul · 15h',spots:10,price:40,host:'Instituto Mais 50',pp:['F','G'],size:10,gender:'misto',time:'tarde',level:'todos',age:'50+',img:'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&auto=format&fit=crop'},
+  {id:44,cats:['danca'],subs:['Street Dance'],title:'street dance para adolescentes',sub:'hip-hop e freestyle · 12 a 17 anos',loc:'Maracanã',date:'Dom, 12 Jul · 14h',spots:15,price:45,host:'Urban Dance RJ',pp:['H','I','J'],size:15,gender:'misto',time:'tarde',level:'iniciante',age:'adolescentes',img:'https://images.unsplash.com/photo-1547153760-18cafe1d9bda?w=600&auto=format&fit=crop'},
+  {id:45,cats:['gastro'],subs:['Vinho'],title:'degustação de vinhos brasileiros',sub:'harmonização e história',loc:'Ipanema',date:'Sáb, 11 Jul · 19h30',spots:12,price:160,host:'Enoteca Carioca',pp:['X','Y'],size:12,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600&auto=format&fit=crop'},
+  {id:46,cats:['musica'],subs:['Percussão'],title:'workshop de percussão afro',sub:'ritmos do candomblé e ijexá',loc:'Centro',date:'Dom, 19 Jul · 14h',spots:12,price:65,host:'Casa da Percussão',pp:['K','L'],size:12,gender:'misto',time:'tarde',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1460723237483-7a6dc9d0b212?w=600&auto=format&fit=crop'},
+  {id:47,cats:['arte'],subs:['Urban Sketching'],title:'urban sketching em santa teresa',sub:'esboce o bairro bohêmio do rio',loc:'Santa Teresa',date:'Seg, 20 Jul · 9h30',spots:10,price:0,host:'Sketchers Rio',pp:['M','N','O'],size:10,gender:'misto',time:'manha',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600&auto=format&fit=crop'},
+  {id:48,cats:['bem'],subs:['Yoga Hatha'],title:'yoga para mães e bebês',sub:'reencontro com o próprio corpo',loc:'Laranjeiras',date:'Qua, 8 Jul · 10h',spots:8,price:70,host:'Studio Mãe Natureza',pp:['P','Q'],size:8,gender:'mulheres',time:'manha',level:'todos',age:'maes',img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&auto=format&fit=crop'},
+  {id:49,cats:['esportes'],subs:['Defesa Pessoal'],title:'defesa pessoal para mulheres',sub:'técnicas práticas e consciência corporal',loc:'Barra',date:'Dom, 19 Jul · 10h',spots:10,price:80,host:'Auto-Defesa Carioca',pp:['R','S'],size:10,gender:'mulheres',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1524594081293-190a2fe0baae?w=600&auto=format&fit=crop'},
+  {id:50,cats:['musica'],subs:['Violão','Canto'],title:'sarau musical em botafogo',sub:'violão e canto · noite acústica aberta',loc:'Botafogo',date:'Sáb, 18 Jul · 19h',spots:25,price:20,host:'Bar do Mineiro',pp:['T','U','V'],size:25,gender:'misto',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=600&auto=format&fit=crop'},
+  {id:51,cats:['danca'],subs:['Heels'],title:'heels dance · feminino empoderado',sub:'técnica, expressão e atitude',loc:'Ipanema',date:'Qua, 17 Jun · 20h',spots:10,price:80,host:'Studio Diva Rio',pp:['A','B','C'],size:10,gender:'mulheres',time:'noite',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1545959570-a94084071b5d?w=600&auto=format&fit=crop'},
+  {id:52,cats:['danca'],subs:['Pole Dance'],title:'pole dance · aula experimental',sub:'força, flexibilidade e confiança',loc:'Botafogo',date:'Dom, 21 Jun · 11h',spots:8,price:90,host:'Studio Vertical RJ',pp:['D','E','F'],size:8,gender:'mulheres',time:'manha',level:'iniciante',age:'todos',img:'https://images.unsplash.com/photo-1545959570-a94084071b5d?w=600&auto=format&fit=crop'},
+  {id:53,cats:['danca'],subs:['Pagode'],title:'pagode lgbtqia+ · baile inclusivo',sub:'espaço seguro e acolhedor',loc:'Lapa',date:'Dom, 28 Jun · 20h',spots:60,price:20,host:'Coletivo Cores',pp:['G','H','I','J'],size:60,gender:'lgbtq',time:'noite',level:'todos',age:'todos',img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&auto=format&fit=crop'},
+];
+
+const ZODIAC=['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes'];
+const WORK=['Tecnologia','Saúde','Educação','Direito','Artes & Design','Marketing','Finanças','Arquitetura','Comunicação','Gastronomia','Moda','Esportes','Outro'];
+// Separando a tag Mãe/Pai em Mãe e Pai
+const LIFESTYLE=['Introvertida/o','Extrovertida/o','Ambivertida/o','Early bird','Night owl','Fitness','Viajante','Leitora/Leitor','Cinéfila/o','Curiosa/o','Criativa/o','Calma/o','Mãe','Pai','Pet lover'];
+const LOOKING=['Amizades','Atividades em grupo','Networking','Explorar a cidade','Aprender algo novo','Sair da rotina','Conexões românticas','Parceiro/a de treino'];
+
+function getFaixaEtaria(birthYear){
+  if(!birthYear) return null;
+  const age=2026-parseInt(birthYear);
+  if(age<18) return 'adolescentes';
+  if(age>=50) return '50+';
+  return 'adulto';
+}
+
+// ── COMPONENTS ───────────────────────────────────────────────────────────
+function Logo({size=26}){
+  return(
+    <span style={{fontFamily:"'Baloo 2','Inter',sans-serif",fontWeight:400,fontSize:size,letterSpacing:'0em',color:'white',lineHeight:1}}>
+      <span style={{color:C.teal}}>[</span>acaso<span style={{color:C.purple}}>]</span>
+    </span>
+  );
+}
+function Av({l,i,sz=32}){
+  return<div style={{width:sz,height:sz,borderRadius:'50%',background:AVC[i%AVC.length],display:'flex',alignItems:'center',justifyContent:'center',fontSize:sz*0.36,fontWeight:700,color:'#0D1B2A',flexShrink:0}}>{l}</div>;
+}
+function GBtn({label,onClick,disabled,small}){
+  return(
+    <button onClick={onClick} disabled={disabled}
+      style={{background:disabled?'rgba(255,255,255,0.08)':C.grad,color:disabled?C.muted:'white',border:'none',borderRadius:100,padding:small?'11px 18px':'15px 20px',fontSize:small?13:15,fontWeight:600,cursor:disabled?'default':'pointer',width:'100%',letterSpacing:'0.01em'}}>
+      {label}
+    </button>
+  );
+}
+function Chip({label,active,color=C.teal,onClick}){
+  return(
+    <button onClick={onClick}
+      style={{border:`1px solid ${active?color:'rgba(255,255,255,0.12)'}`,borderRadius:100,padding:'7px 14px',fontSize:12,cursor:'pointer',background:active?color+'20':'transparent',color:active?color:'rgba(255,255,255,0.45)',whiteSpace:'nowrap',fontFamily:'inherit',transition:'all 0.15s'}}>
+      {label}
+    </button>
+  );
+}
+function ProgressBar({step,total=3}){
+  const segs=[['#FF7A6B','#B56BD6'],['#B56BD6','#7B5BFF'],['#7B5BFF','#4A2DFF']];
+  return(
+    <div style={{display:'flex',gap:6,marginBottom:14}}>
+      {Array.from({length:total},(_,i)=>{
+        const filled=i<step;
+        const [a,b]=segs[i]||['#7B5BFF','#4A2DFF'];
+        return<div key={i} style={{height:3,borderRadius:2,flex:1,background:filled?`linear-gradient(90deg,${a},${b})`:'rgba(255,255,255,0.1)',transition:'all 0.4s ease'}}/>;
+      })}
+    </div>
+  );
+}
+function ActCard({act,onClick}){
+  const ageBadge=act.age==='50+'?'50+':act.age==='adolescentes'?'teens':act.age==='maes'?'mães':'';
+  return(
+    <div onClick={onClick} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:'hidden',cursor:'pointer',marginBottom:12}}>
+      <div style={{height:155,position:'relative'}}>
+        <img src={act.img} alt={act.title} style={{width:'100%',height:'100%',objectFit:'cover'}}
+          onError={e=>{e.target.parentNode.style.background='#1a2a3a';e.target.style.display='none'}}/>
+        <div style={{position:'absolute',inset:0,background:'linear-gradient(to bottom,transparent 35%,rgba(13,27,42,0.95) 100%)'}}/>
+        {act.gender==='mulheres'&&(
+          <div style={{position:'absolute',top:10,left:10,background:'rgba(255,107,157,0.9)',borderRadius:100,padding:'3px 10px',fontSize:11,fontWeight:600,color:'white'}}>só mulheres</div>
+        )}
+        {act.gender==='homens'&&(
+          <div style={{position:'absolute',top:10,left:10,background:'rgba(74,45,255,0.9)',borderRadius:100,padding:'3px 10px',fontSize:11,fontWeight:600,color:'white'}}>só homens</div>
+        )}
+        {act.gender==='lgbtq'&&(
+          <div style={{position:'absolute',top:10,left:10,background:'linear-gradient(90deg,#FF7A6B,#7B5BFF)',borderRadius:100,padding:'3px 10px',fontSize:11,fontWeight:600,color:'white'}}>LGBTQIA+</div>
+        )}
+        {ageBadge&&(
+          <div style={{position:'absolute',top:10,left:act.gender!=='misto'?110:10,background:'rgba(0,0,0,0.65)',borderRadius:100,padding:'3px 10px',fontSize:11,fontWeight:600,color:'white'}}>✦ {ageBadge}</div>
+        )}
+        <div style={{position:'absolute',top:10,right:10,background:act.price===0?C.teal:C.purple,borderRadius:100,padding:'3px 10px',fontSize:12,fontWeight:600,color:'white'}}>
+          {act.price===0?'grátis':`R$ ${act.price}`}
+        </div>
+        <div style={{position:'absolute',bottom:10,left:14,right:14}}>
+          <p style={{fontSize:18,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',lineHeight:1.2}}>{act.title}</p>
+          <p style={{fontSize:12,color:'rgba(255,255,255,0.65)',marginTop:2}}>{act.sub}</p>
+        </div>
+      </div>
+      <div style={{padding:'10px 14px 12px',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div>
+          <p style={{fontSize:12,color:C.muted}}>📍 {act.loc}</p>
+          <p style={{fontSize:12,color:C.muted,marginTop:1}}>🗓 {act.date}</p>
+        </div>
+        <div style={{display:'flex',alignItems:'center'}}>
+          {act.pp.slice(0,3).map((p,i)=>(
+            <div key={i} style={{marginLeft:i?-7:0}}><Av l={p} i={i} sz={28}/></div>
+          ))}
+          {act.pp.length>3&&<span style={{fontSize:11,color:C.muted,marginLeft:4}}>+{act.pp.length-3}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ──────────────────────────────────────────────────────────────────
+function App(){
+  const [page,setPage]=useState('splash');
+  const [tab,setTab]=useState('home');
+  const [selCats,setSelCats]=useState([]);
+  const [selSubs,setSelSubs]=useState([]);
+  const [curAct,setCurAct]=useState(null);
+  const [userName,setUserName]=useState('');
+  const [nameInput,setNameInput]=useState('');
+  const [birthYear,setBirthYear]=useState('');
+  const [birthInput,setBirthInput]=useState('');
+  const [reserved,setReserved]=useState([]);
+  const [showConfirm,setShowConfirm]=useState(null);
+  const [showMenu,setShowMenu]=useState(false);
+  const [showUpgrade,setShowUpgrade]=useState(false);
+  const [isPremium,setIsPremium]=useState(false);
+  const [premiumStep,setPremiumStep]=useState('benefits');
+  const [tags,setTags]=useState({zodiac:'',work:[],lifestyle:[],looking:[]});
+  const [filters,setFilters]=useState({gender:'todos',size:'todos',price:'todos',time:'todos',level:'todos',age:'todos'});
+  const [vh,setVh]=useState(window.innerHeight);
+
+  useEffect(()=>{const u=()=>setVh(window.innerHeight);window.addEventListener('resize',u);return()=>window.removeEventListener('resize',u);},[]);
+
+  const togCat=id=>setSelCats(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);
+  const togSub=s=>setSelSubs(p=>p.includes(s)?p.filter(x=>x!==s):[...p,s]);
+  const togTag=(field,val,single)=>setTags(t=>({...t,[field]:single?(t[field]===val?'':val):(t[field].includes(val)?t[field].filter(x=>x!==val):[...t[field],val])}));
+
+  const userFaixa=getFaixaEtaria(birthYear);
+
+  // Match atualizado com prioridade para turmas de mães
+  const getCompat=(act)=>{
+    let base=60+Math.abs(Math.sin(act.id*7)*35);
+    
+    // Penalidade se a idade recomendada da turma for diferente da faixa do usuário
+    if(act.age!=='todos'&&userFaixa&&act.age!==userFaixa) {
+        base=Math.max(20,base-45);
+    }
+    
+    // Boost altíssimo se for uma turma de mães e a usuária tiver a tag Mãe
+    if(act.age === 'maes' && tags.lifestyle.includes('Mãe')) {
+        base = Math.min(99, base + 40);
+    }
+    
+    return Math.round(Math.min(99,base));
+  };
+
+  const getActs=()=>{
+    let a=ALL_ACTS;
+    if(selSubs.length>0) a=a.filter(x=>x.subs.some(s=>selSubs.includes(s)));
+    else if(selCats.length>0) a=a.filter(x=>x.cats.some(c=>selCats.includes(c)));
+    if(filters.gender==='mulheres') a=a.filter(x=>x.gender==='mulheres');
+    else if(filters.gender==='homens') a=a.filter(x=>x.gender==='homens');
+    else if(filters.gender==='misto') a=a.filter(x=>x.gender==='misto');
+    else if(filters.gender==='lgbtq') a=a.filter(x=>x.gender==='lgbtq');
+    if(filters.size==='pequena') a=a.filter(x=>x.size<=6);
+    if(filters.size==='media') a=a.filter(x=>x.size>6&&x.size<=15);
+    if(filters.price==='gratis') a=a.filter(x=>x.price===0);
+    if(filters.price==='50') a=a.filter(x=>x.price<=50);
+    if(filters.price==='100') a=a.filter(x=>x.price<=100);
+    if(filters.price==='200') a=a.filter(x=>x.price<=200);
+    if(filters.time!=='todos') a=a.filter(x=>x.time===filters.time);
+    if(filters.level==='iniciante') a=a.filter(x=>x.level==='iniciante'||x.level==='todos');
+    if(filters.age!=='todos') a=a.filter(x=>x.age===filters.age||x.age==='todos');
+    return a;
+  };
+
+  const activeFilters=[
+    filters.gender!=='todos',filters.size!=='todos',filters.price!=='todos',
+    filters.time!=='todos',filters.level!=='todos',filters.age!=='todos'
+  ].filter(Boolean).length;
+
+  const W={height:vh,background:C.bg,display:'flex',flexDirection:'column',overflow:'hidden',maxWidth:430,margin:'0 auto',position:'relative'};
+  const COL={flex:1,overflow:'hidden',display:'flex',flexDirection:'column'};
+  const SCR={flex:1,overflowY:'auto',WebkitOverflowScrolling:'touch'};
+
+  // ── SPLASH ───────────────────────────────────────────────────────────
+  if(page==='splash') return(
+    <div style={{...W,position:'relative',overflow:'hidden',background:'#0D1B2A'}}>
+      <div style={{position:'absolute',bottom:'-8%',left:'-15%',width:360,height:360,borderRadius:'50%',background:'radial-gradient(circle,rgba(255,122,107,0.5),transparent 60%)',pointerEvents:'none'}}/>
+      <div style={{position:'absolute',top:'15%',right:'-10%',width:300,height:300,borderRadius:'50%',background:'radial-gradient(circle,rgba(0,178,169,0.32),transparent 60%)',pointerEvents:'none'}}/>
+      <div style={{position:'absolute',top:'-8%',right:'5%',width:240,height:240,borderRadius:'50%',background:'radial-gradient(circle,rgba(74,45,255,0.35),transparent 60%)',pointerEvents:'none'}}/>
+      <div style={{position:'absolute',bottom:'30%',right:'20%',width:140,height:140,borderRadius:'50%',background:'radial-gradient(circle,rgba(123,91,255,0.18),transparent 60%)',pointerEvents:'none'}}/>
+      <div style={{...COL,alignItems:'center',justifyContent:'center',padding:'0 36px',position:'relative'}}>
+        
+        <Logo size={58}/>
+        
+        <div style={{marginTop:24,marginBottom:52,textAlign:'center'}}>
+          <p style={{fontSize:17,color:'rgba(255,255,255,0.9)',lineHeight:1.6,fontWeight:400}}>faça algo novo.</p>
+          <p style={{fontSize:17,lineHeight:1.6}}><span style={{background:C.gradH,WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',fontWeight:600}}>com quem também quer.</span></p>
+        </div>
+        <GBtn label="começar" onClick={()=>setPage('name')}/>
+        <button onClick={()=>setPage('onb1')} style={{background:'transparent',border:'none',color:C.muted,fontSize:13,marginTop:16,cursor:'pointer'}}>já tenho conta</button>
+      </div>
+    </div>
+  );
+
+  // ── NAME ─────────────────────────────────────────────────────────────
+  if(page==='name') return(
+    <div style={W}>
+      <div style={{padding:'32px 24px 0',flexShrink:0}}>
+        <Logo size={20}/>
+        <div style={{height:3,background:C.grad,borderRadius:2,marginTop:12,marginBottom:32}}/>
+      </div>
+      <div style={{...COL,padding:'0 24px',justifyContent:'center'}}>
+        <p style={{fontSize:26,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:6}}>como você se chama?</p>
+        <p style={{fontSize:14,color:C.muted,marginBottom:28}}>seu nome aparecerá no perfil.</p>
+        <input type="text" value={nameInput} onChange={e=>setNameInput(e.target.value)}
+          placeholder="seu nome"
+          style={{background:C.card,border:`1.5px solid ${nameInput?C.teal:'rgba(255,255,255,0.1)'}`,borderRadius:14,padding:'16px 18px',fontSize:17,color:'white',width:'100%',outline:'none',caretColor:C.teal,transition:'border-color 0.2s'}}/>
+        <div style={{height:20}}/>
+        <GBtn label="continuar →" disabled={nameInput.trim().length<2} onClick={()=>{setUserName(nameInput.trim());setPage('birth');}}/>
+      </div>
+    </div>
+  );
+
+  // ── BIRTH YEAR ────────────────────────────────────────────────────────
+  if(page==='birth') return(
+    <div style={W}>
+      <div style={{padding:'32px 24px 0',flexShrink:0}}>
+        <button onClick={()=>setPage('name')} style={{background:'transparent',border:'none',color:C.muted,padding:'0 0 10px',fontSize:13,cursor:'pointer',fontFamily:'inherit',display:'flex',alignItems:'center',gap:4}}>← voltar</button>
+        <Logo size={20}/>
+        <div style={{height:3,background:C.grad,borderRadius:2,marginTop:12,marginBottom:32}}/>
+      </div>
+      <div style={{...COL,padding:'0 24px',justifyContent:'center'}}>
+        <p style={{fontSize:26,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:28}}>ano de nascimento</p>
+        <input
+          type="number" inputMode="numeric" value={birthInput}
+          onChange={e=>setBirthInput(e.target.value)}
+          placeholder="ex: 1997"
+          style={{background:C.card,border:`1.5px solid ${birthInput.length===4?C.teal:'rgba(255,255,255,0.1)'}`,borderRadius:14,padding:'16px 18px',fontSize:17,color:'white',width:'100%',outline:'none',caretColor:C.teal,transition:'border-color 0.2s'}}/>
+        <div style={{height:20}}/>
+        <GBtn
+          label="continuar →"
+          disabled={birthInput.length!==4||parseInt(birthInput)<1930||parseInt(birthInput)>2012}
+          onClick={()=>{setBirthYear(birthInput);setPage('onb1');}}/>
+        <div style={{height:10}}/>
+        <button onClick={()=>setPage('onb1')} style={{background:'transparent',border:'none',color:C.dim,fontSize:13,cursor:'pointer',padding:10}}>pular</button>
+      </div>
+    </div>
+  );
+
+  // ── ONBOARDING 1 ─────────────────────────────────────────────────────
+  if(page==='onb1') return(
+    <div style={W}>
+      <div style={{padding:'16px 20px 8px',flexShrink:0}}>
+        <Logo size={20}/>
+        <div style={{marginTop:10}}><ProgressBar step={1} total={3}/></div>
+        <p style={{fontSize:19,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:2}}>o que te desperta?</p>
+        <p style={{fontSize:13,color:C.muted}}>escolha uma ou mais categorias</p>
+      </div>
+      <div style={{...SCR,padding:'12px 20px'}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:20}}>
+          {Object.entries(CAT_INFO).map(([id,info])=>{
+            const on=selCats.includes(id);
+            return(
+              <button key={id} onClick={()=>togCat(id)}
+                style={{background:on?info.color+'18':C.card,border:`1.5px solid ${on?info.color:'rgba(255,255,255,0.08)'}`,borderRadius:16,padding:'22px 10px 18px',display:'flex',flexDirection:'column',alignItems:'center',gap:10,position:'relative',fontFamily:'inherit',cursor:'pointer',transition:'all 0.2s'}}>
+                {on&&<div style={{position:'absolute',top:9,right:9,width:17,height:17,borderRadius:'50%',background:info.color,fontSize:10,display:'flex',alignItems:'center',justifyContent:'center',color:'#0D1B2A',fontWeight:700}}>✓</div>}
+                {CAT_ICONS[id]?.(on?info.color:'rgba(255,255,255,0.28)',28)}
+                <span style={{fontSize:13,color:on?info.color:'rgba(255,255,255,0.45)',fontWeight:on?600:400}}>{info.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <GBtn disabled={selCats.length===0} onClick={()=>setPage('onb2')}
+          label={selCats.length===0?'selecione pelo menos uma':`próximo · ${selCats.length} categoria${selCats.length>1?'s':''} →`}/>
+        <div style={{height:20}}/>
+      </div>
+    </div>
+  );
+
+  // ── ONBOARDING 2 ─────────────────────────────────────────────────────
+  if(page==='onb2') return(
+    <div style={W}>
+      <div style={{padding:'16px 20px 8px',flexShrink:0}}>
+        <button onClick={()=>setPage('onb1')} style={{background:'transparent',border:'none',color:C.muted,padding:'0 0 6px',fontSize:13,cursor:'pointer',fontFamily:'inherit',display:'flex',alignItems:'center',gap:4}}>← voltar</button>
+        <ProgressBar step={2} total={3}/>
+        <p style={{fontSize:19,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:2}}>o que especificamente?</p>
+        <p style={{fontSize:13,color:C.muted}}>refine seus interesses</p>
+      </div>
+      <div style={{...SCR,padding:'12px 20px'}}>
+        {selCats.map(cid=>{
+          const info=CAT_INFO[cid]||{color:C.teal,label:cid};
+          const subs=CAT_SUBS[cid]||[];
+          return(
+            <div key={cid} style={{marginBottom:22}}>
+              <p style={{fontSize:11,color:info.color,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>{info.label.toUpperCase()}</p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:7}}>
+                {subs.map(s=><Chip key={s} label={s} active={selSubs.includes(s)} color={info.color} onClick={()=>togSub(s)}/>)}
+              </div>
+            </div>
+          );
+        })}
+        <GBtn disabled={selSubs.length===0} onClick={()=>setPage('main')}
+          label={selSubs.length===0?'refine seus interesses':`explorar com ${selSubs.length} interesse${selSubs.length>1?'s':''} →`}/>
+        <div style={{height:20}}/>
+      </div>
+    </div>
+  );
+
+  // ── RESERVE CONFIRM ───────────────────────────────────────────────────
+  if(showConfirm) return(
+    <div style={W}>
+      <div style={{...COL,alignItems:'center',justifyContent:'center',padding:'0 32px',textAlign:'center'}}>
+        <div style={{width:80,height:80,borderRadius:'50%',background:C.grad,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:24}}>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p style={{fontSize:24,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:8}}>vaga reservada!</p>
+        <p style={{fontSize:17,color:C.teal,fontWeight:600,marginBottom:4}}>{showConfirm.title}</p>
+        <p style={{fontSize:13,color:C.muted,marginBottom:2}}>📍 {showConfirm.loc}</p>
+        <p style={{fontSize:13,color:C.muted,marginBottom:28}}>🗓 {showConfirm.date}</p>
+        <div style={{background:C.card,borderRadius:16,padding:18,border:`1px solid ${C.border}`,marginBottom:24,width:'100%'}}>
+          <p style={{fontSize:13,color:C.muted,lineHeight:1.7}}>após a atividade, você poderá se conectar com quem participou. os encontros aparecem na aba <span style={{color:C.teal}}>encontros</span>.</p>
+        </div>
+        <GBtn label="ver meu perfil" onClick={()=>{setShowConfirm(null);setTab('perfil');setPage('main');}}/>
+        <div style={{height:10}}/>
+        <button onClick={()=>{setShowConfirm(null);setPage('main');}} style={{background:'transparent',border:'none',color:C.muted,fontSize:13,cursor:'pointer',padding:10}}>voltar ao feed</button>
+      </div>
+    </div>
+  );
+
+  // ── MENU / FILTERS ────────────────────────────────────────────────────
+  if(showMenu) return(
+    <div style={W}>
+      <div style={{padding:'16px 20px',flexShrink:0,display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:`1px solid ${C.border}`}}>
+        <Logo size={20}/>
+        <button onClick={()=>setShowMenu(false)} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:100,padding:'7px 16px',color:C.muted,fontSize:13,cursor:'pointer'}}>fechar</button>
+      </div>
+      <div style={{...SCR,padding:'20px 20px 0'}}>
+        <p style={{fontSize:16,fontWeight:700,color:'white',marginBottom:18}}>filtros avançados</p>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>PÚBLICO DA TURMA</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}}>
+          {[{v:'todos',l:'todos'},{v:'mulheres',l:'💜 só mulheres'},{v:'homens',l:'🔵 só homens'},{v:'misto',l:'misto'},{v:'lgbtq',l:'🏳️‍🌈 LGBTQIA+'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.gender===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,gender:o.v}))}/>
+          ))}
+        </div>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>FAIXA ETÁRIA RECOMENDADA</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}}>
+          {[{v:'todos',l:'qualquer'},{v:'adolescentes',l:'🎒 teens (12-17)'},{v:'50+',l:'🌟 50+'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.age===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,age:o.v}))}/>
+          ))}
+        </div>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>TAMANHO DA TURMA</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}}>
+          {[{v:'todos',l:'qualquer'},{v:'pequena',l:'pequena (≤ 6)'},{v:'media',l:'média (7–15)'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.size===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,size:o.v}))}/>
+          ))}
+        </div>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>FAIXA DE PREÇO</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}}>
+          {[{v:'todos',l:'qualquer'},{v:'gratis',l:'gratuito'},{v:'50',l:'até R$ 50'},{v:'100',l:'até R$ 100'},{v:'200',l:'até R$ 200'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.price===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,price:o.v}))}/>
+          ))}
+        </div>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>PERÍODO DO DIA</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:20}}>
+          {[{v:'todos',l:'qualquer'},{v:'manha',l:'☀️ manhã'},{v:'tarde',l:'🌤 tarde'},{v:'noite',l:'🌙 noite'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.time===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,time:o.v}))}/>
+          ))}
+        </div>
+
+        <p style={{fontSize:11,color:C.teal,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>NÍVEL</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:24}}>
+          {[{v:'todos',l:'qualquer'},{v:'iniciante',l:'iniciante'}].map(o=>(
+            <Chip key={o.v} label={o.l} active={filters.level===o.v} color={C.teal} onClick={()=>setFilters(f=>({...f,level:o.v}))}/>
+          ))}
+        </div>
+
+        <GBtn label="aplicar filtros" onClick={()=>setShowMenu(false)}/>
+        <div style={{height:8}}/>
+        <button onClick={()=>{setFilters({gender:'todos',size:'todos',price:'todos',time:'todos',level:'todos',age:'todos'});}} style={{background:'transparent',border:'none',color:C.muted,fontSize:13,width:'100%',padding:'10px',cursor:'pointer'}}>limpar filtros</button>
+        <div style={{height:28}}/>
+      </div>
+    </div>
+  );
+
+  // ── UPGRADE / PLANO PREMIUM ────────────────────────────────────────────
+  if(showUpgrade){
+    if(premiumStep==='benefits'||!isPremium) return(
+      <div style={W}>
+        <div style={{padding:'16px 20px',flexShrink:0,display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:`1px solid ${C.border}`}}>
+          <Logo size={20}/>
+          <button onClick={()=>{setShowUpgrade(false);setPremiumStep('benefits');}} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:100,padding:'7px 16px',color:C.muted,fontSize:13,cursor:'pointer'}}>fechar</button>
+        </div>
+        <div style={{...SCR,padding:'0 20px'}}>
+          <div style={{textAlign:'center',padding:'24px 0 22px'}}>
+            <div style={{width:66,height:66,borderRadius:18,background:C.grad,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 14px'}}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="white" stroke="white" strokeWidth="0.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p style={{fontSize:24,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:6}}>plano premium</p>
+            <p style={{fontSize:13,color:C.muted,lineHeight:1.6}}>conheça melhor as pessoas antes mesmo de aparecer.</p>
+          </div>
+
+          {[
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>,t:'tags de perfil personalizadas',d:'conte quem você é além dos interesses: signo, área, estilo de vida e intenções.'},
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>,t:'matching avançado por perfil',d:'encontre pessoas com alta compatibilidade — não só de hobbie, mas de vibração.'},
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,t:'ranking de compatibilidade',d:'antes de reservar, veja o quanto você combina com quem já está na turma.'},
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,t:'perfil verificado ✦',d:'badge de destaque nas turmas e acesso antecipado a atividades exclusivas.'},
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,t:'chat antes da atividade',d:'converse com quem vai participar antes mesmo do dia da atividade.'},
+            {icon:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,t:'atividades exclusivas premium',d:'turmas menores e curadas para assinantes — mais intimidade, mais conexão.'},
+          ].map(f=>(
+            <div key={f.t} style={{display:'flex',gap:14,background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:16,marginBottom:10}}>
+              <div style={{flexShrink:0,lineHeight:1,paddingTop:2}}>{f.icon}</div>
+              <div><p style={{fontSize:14,fontWeight:600,color:'white',marginBottom:2}}>{f.t}</p><p style={{fontSize:12,color:C.muted,lineHeight:1.5}}>{f.d}</p></div>
+            </div>
+          ))}
+
+          <div style={{height:16}}/>
+          <GBtn
+            label={isPremium?'editar perfil premium →':'assinar plano premium · R$ 29/mês'}
+            onClick={()=>{setIsPremium(true);setPremiumStep('profile');}}/>
+          <div style={{height:8}}/>
+          {!isPremium&&<button onClick={()=>{setShowUpgrade(false);setPremiumStep('benefits');}} style={{background:'transparent',border:'none',color:C.muted,fontSize:13,width:'100%',padding:'10px',cursor:'pointer'}}>continuar sem plano</button>}
+          <div style={{height:28}}/>
+        </div>
+      </div>
+    );
+
+    return(
+      <div style={W}>
+        <div style={{padding:'16px 20px',flexShrink:0,display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:`1px solid ${C.border}`}}>
+          <div>
+            <Logo size={20}/>
+            <p style={{fontSize:11,color:C.purple,fontWeight:700,marginTop:2}}>✦ perfil premium</p>
+          </div>
+          <button onClick={()=>{setShowUpgrade(false);setPremiumStep('benefits');}} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:100,padding:'7px 16px',color:C.muted,fontSize:13,cursor:'pointer'}}>fechar</button>
+        </div>
+        <div style={{...SCR,padding:'0 20px'}}>
+          <div style={{padding:'18px 0 14px'}}>
+            <p style={{fontSize:20,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:4}}>monte seu perfil</p>
+            <p style={{fontSize:13,color:C.muted}}>essas informações alimentam o matching avançado.</p>
+          </div>
+
+          <p style={{fontSize:11,color:C.purple,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>SIGNO</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:16}}>
+            {ZODIAC.map(z=><Chip key={z} label={z} active={tags.zodiac===z} color={C.purple} onClick={()=>togTag('zodiac',z,true)}/>)}
+          </div>
+
+          <p style={{fontSize:11,color:C.purple,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>ÁREA QUE TRABALHA</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:16}}>
+            {WORK.map(w=><Chip key={w} label={w} active={tags.work.includes(w)} color={C.purple} onClick={()=>togTag('work',w,false)}/>)}
+          </div>
+
+          <p style={{fontSize:11,color:C.purple,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>ESTILO DE VIDA</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:16}}>
+            {LIFESTYLE.map(l=><Chip key={l} label={l} active={tags.lifestyle.includes(l)} color={C.purple} onClick={()=>togTag('lifestyle',l,false)}/>)}
+          </div>
+
+          <p style={{fontSize:11,color:C.purple,fontWeight:700,marginBottom:9,letterSpacing:'0.07em'}}>ESTOU AQUI PARA</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:24}}>
+            {LOOKING.map(l=><Chip key={l} label={l} active={tags.looking.includes(l)} color={C.purple} onClick={()=>togTag('looking',l,false)}/>)}
+          </div>
+
+          <GBtn label="salvar perfil premium →" onClick={()=>{setShowUpgrade(false);setPremiumStep('benefits');setPage('main');}}/>
+          <div style={{height:28}}/>
+        </div>
+      </div>
+    );
+  }
+
+  // ── DETAIL ────────────────────────────────────────────────────────────
+  if(page==='detail'&&curAct){
+    const a=curAct;
+    const isReserved=reserved.includes(a.id);
+    const compat=isPremium?getCompat(a):null;
+    return(
+      <div style={W}>
+        <div style={{height:210,position:'relative',flexShrink:0}}>
+          <img src={a.img} alt={a.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+          <div style={{position:'absolute',inset:0,background:'linear-gradient(to bottom,rgba(13,27,42,0.25) 0%,rgba(13,27,42,0.92) 100%)'}}/>
+          <button onClick={()=>setPage('main')} style={{position:'absolute',top:16,left:16,background:'rgba(13,27,42,0.75)',border:`1px solid rgba(255,255,255,0.15)`,borderRadius:100,padding:'7px 14px',color:'white',fontSize:13,cursor:'pointer',backdropFilter:'blur(8px)'}}>← voltar</button>
+          {a.gender==='mulheres'&&<div style={{position:'absolute',top:16,right:16,background:'rgba(255,107,157,0.9)',borderRadius:100,padding:'4px 12px',fontSize:11,fontWeight:600,color:'white'}}>só mulheres</div>}
+          {a.gender==='homens'&&<div style={{position:'absolute',top:16,right:16,background:'rgba(74,45,255,0.9)',borderRadius:100,padding:'4px 12px',fontSize:11,fontWeight:600,color:'white'}}>só homens</div>}
+          {a.gender==='lgbtq'&&<div style={{position:'absolute',top:16,right:16,background:'linear-gradient(90deg,#FF7A6B,#7B5BFF)',borderRadius:100,padding:'4px 12px',fontSize:11,fontWeight:600,color:'white'}}>LGBTQIA+</div>}
+          <div style={{position:'absolute',bottom:16,left:16,right:16}}>
+            <p style={{fontSize:24,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',lineHeight:1.2,marginBottom:3}}>{a.title}</p>
+            <p style={{fontSize:13,color:'rgba(255,255,255,0.6)'}}>{a.host}</p>
+          </div>
+        </div>
+        <div style={{...SCR,padding:'16px 20px 0'}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:16}}>
+            {[{l:'onde',v:a.loc},{l:'quando',v:a.date},{l:'vagas',v:a.spots>0?a.spots+' restantes':'turma aberta'},{l:'valor',v:a.price===0?'gratuito':'R$ '+a.price}].map(x=>(
+              <div key={x.l} style={{background:C.card,borderRadius:12,padding:'12px 14px',border:`1px solid ${C.border}`}}>
+                <p style={{fontSize:11,color:C.muted,marginBottom:4}}>{x.l}</p>
+                <p style={{fontSize:13,color:'white'}}>{x.v}</p>
+              </div>
+            ))}
+          </div>
+
+          {isPremium&&compat!==null&&(
+            <div style={{background:'linear-gradient(135deg,rgba(123,91,255,0.12),rgba(0,178,169,0.12))',border:`1px solid rgba(123,91,255,0.3)`,borderRadius:14,padding:16,marginBottom:16}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+                <div>
+                  <p style={{fontSize:13,color:C.purple,fontWeight:700}}>compatibilidade com a turma</p>
+                  <p style={{fontSize:12,color:C.muted,marginTop:2}}>baseado no seu perfil premium</p>
+                </div>
+                <p style={{fontSize:30,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:compat<40?C.coral:compat<70?'#FFB347':C.teal}}>{compat}%</p>
+              </div>
+              <div style={{height:6,background:'rgba(255,255,255,0.08)',borderRadius:3,overflow:'hidden'}}>
+                <div style={{height:'100%',width:compat+'%',background:C.grad,borderRadius:3}}/>
+              </div>
+              {a.age!=='todos'&&userFaixa&&a.age!==userFaixa&&(
+                <p style={{fontSize:11,color:C.coral,marginTop:8}}>⚠ esta turma é direcionada para {a.age==='50+'?'pessoas acima de 50 anos':a.age==='adolescentes'?'adolescentes':'mães'} — pode não ser ideal para você.</p>
+              )}
+            </div>
+          )}
+
+          <p style={{fontSize:12,color:C.muted,marginBottom:12}}>quem já confirmou</p>
+          <div style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:18}}>
+            {a.pp.slice(0,6).map((p,i)=>(
+              <div key={i} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:5}}>
+                <Av l={p} i={i} sz={46}/>
+                <span style={{fontSize:10,color:C.muted}}>participante</span>
+              </div>
+            ))}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:5}}>
+              <div style={{width:46,height:46,borderRadius:'50%',border:`1.5px dashed rgba(255,255,255,0.12)`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,color:C.dim}}>+</div>
+              <span style={{fontSize:10,color:C.dim}}>você?</span>
+            </div>
+          </div>
+
+          <div style={{background:C.card,borderRadius:12,padding:14,border:`1px solid ${C.border}`,marginBottom:20}}>
+            <p style={{fontSize:12,color:C.teal,marginBottom:5}}>encontros</p>
+            <p style={{fontSize:13,color:C.muted,lineHeight:1.6}}>após a atividade, você poderá se conectar com quem participou junto.</p>
+          </div>
+
+          {isReserved
+            ?<div style={{background:'rgba(0,178,169,0.1)',border:`1px solid ${C.teal}`,borderRadius:100,padding:'15px',textAlign:'center',color:C.teal,fontWeight:600,fontSize:14}}>✓ vaga reservada</div>
+            :<GBtn label={`reservar${a.price>0?` · R$ ${a.price}`:' · gratuito'}`} onClick={()=>{setReserved(r=>[...r,a.id]);setShowConfirm(a);}}/>
+          }
+          <div style={{height:32}}/>
+        </div>
+      </div>
+    );
+  }
+
+  // ── MAIN ──────────────────────────────────────────────────────────────
+  const acts=getActs();
+  return(
+    <div style={W}>
+      <div style={COL}>
+
+        {/* HOME */}
+        {tab==='home'&&(
+          <div style={COL}>
+            <div style={{padding:'14px 20px 10px',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+              <Logo size={22}/>
+              <button onClick={()=>setShowMenu(true)}
+                style={{background:activeFilters>0?C.grad:C.card,border:`1px solid ${activeFilters>0?'transparent':C.border}`,borderRadius:100,padding:'8px 16px',color:'white',fontSize:13,cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontWeight:activeFilters>0?600:400}}>
+                <span style={{letterSpacing:2}}>···</span>
+                {activeFilters>0&&<span style={{fontSize:11,background:'rgba(255,255,255,0.25)',borderRadius:100,padding:'1px 6px'}}>{activeFilters}</span>}
+              </button>
+            </div>
+            <div style={{padding:'0 20px 12px',flexShrink:0}}>
+              <p style={{fontSize:15,color:C.muted}}>oi, <span style={{color:'white',fontWeight:600}}>{userName||'você'}</span>. o que quer viver hoje?</p>
+            </div>
+            <div style={{...SCR,padding:'0 20px'}}>
+              {acts.length===0
+                ?<div style={{textAlign:'center',padding:'50px 0',color:C.muted}}>
+                    <div style={{fontSize:36,marginBottom:14,opacity:0.4}}>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </div>
+                    <p style={{fontSize:15,marginBottom:6,color:'rgba(255,255,255,0.6)'}}>nenhuma atividade encontrada</p>
+                    <p style={{fontSize:13}}>ajuste os filtros para ver mais opções</p>
+                    <button onClick={()=>setShowMenu(true)} style={{background:'transparent',border:`1px solid ${C.teal}`,borderRadius:100,padding:'9px 20px',color:C.teal,fontSize:13,cursor:'pointer',marginTop:16,fontFamily:'inherit'}}>ajustar filtros</button>
+                  </div>
+                :acts.map(a=><ActCard key={a.id} act={a} onClick={()=>{setCurAct(a);setPage('detail');}}/>)
+              }
+              <div style={{height:16}}/>
+            </div>
+          </div>
+        )}
+
+        {/* ENCONTROS */}
+        {tab==='encontros'&&(
+          <div style={COL}>
+            <div style={{padding:'16px 20px 12px',flexShrink:0}}>
+              <p style={{fontSize:22,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',marginBottom:4}}>encontros</p>
+              <p style={{fontSize:13,color:C.muted}}>pessoas que cruzaram seu caminho</p>
+            </div>
+            <div style={{...SCR,padding:'0 20px'}}>
+              {[
+                {ini:'Ma',name:'Mariana',act:'Cerâmica · Ateliê da Terra',ago:'há 2 dias',col:C.teal,compat:92},
+                {ini:'Pe',name:'Pedro',act:'Fotografia Urbana · Coletivo Lente',ago:'semana passada',col:C.purple,compat:85},
+                {ini:'Lu',name:'Luisa',act:'Cerâmica · Ateliê da Terra',ago:'há 2 dias',col:C.coral,compat:78},
+                {ini:'Ra',name:'Rafael',act:'Beach Tennis · Arena Sunset',ago:'há 3 sem.',col:C.green,compat:71},
+              ].map((p,i)=>(
+                <div key={i} style={{display:'flex',alignItems:'center',gap:12,background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:14,marginBottom:10,cursor:'pointer'}}>
+                  <div style={{width:48,height:48,borderRadius:'50%',background:p.col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#0D1B2A',flexShrink:0}}>{p.ini}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <p style={{fontSize:15,fontWeight:600,color:'white',marginBottom:2}}>{p.name}</p>
+                    <p style={{fontSize:12,color:C.muted,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.act}</p>
+                  </div>
+                  <div style={{flexShrink:0,textAlign:'right'}}>
+                    <p style={{fontSize:11,color:C.muted}}>{p.ago}</p>
+                    {isPremium&&<p style={{fontSize:11,color:C.teal,marginTop:3,fontWeight:600}}>{p.compat}%</p>}
+                  </div>
+                </div>
+              ))}
+              <div style={{height:1,background:C.border,margin:'10px 0 18px'}}/>
+              <p style={{fontSize:13,color:C.dim,lineHeight:1.8,textAlign:'center',padding:'0 20px'}}>quanto mais atividades você fizer, mais pessoas aparecem aqui.</p>
+              <div style={{height:16}}/>
+            </div>
+          </div>
+        )}
+
+        {/* PERFIL */}
+        {tab==='perfil'&&(
+          <div style={COL}>
+            <div style={{padding:'16px 20px 10px',flexShrink:0}}>
+              <p style={{fontSize:22,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white'}}>perfil</p>
+            </div>
+            <div style={{...SCR,padding:'0 20px'}}>
+              <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:20}}>
+                <div style={{width:62,height:62,borderRadius:'50%',background:C.grad,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white',flexShrink:0,position:'relative'}}>
+                  {(userName||'?')[0].toUpperCase()}
+                  {isPremium&&<div style={{position:'absolute',bottom:-2,right:-2,width:20,height:20,borderRadius:'50%',background:C.purple,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,border:`2px solid ${C.bg}`}}>✦</div>}
+                </div>
+                <div>
+                  <p style={{fontSize:20,fontFamily:"'Satoshi','Inter',sans-serif",fontWeight:700,color:'white'}}>{userName||'usuário'}</p>
+                  <p style={{fontSize:13,color:C.muted}}>Rio de Janeiro{birthYear?` · ${2026-parseInt(birthYear)} anos`:''}</p>
+                  {isPremium&&<p style={{fontSize:12,color:C.purple,marginTop:3,fontWeight:600}}>✦ perfil verificado · premium</p>}
+                </div>
+              </div>
+
+              <div style={{height:1,background:C.border,marginBottom:16}}/>
+
+              <p style={{fontSize:12,color:C.muted,marginBottom:10}}>seus interesses</p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:20}}>
+                {(selSubs.length>0?selSubs.slice(0,8):['atividades']).map(i=>(
+                  <span key={i} style={{background:`${C.teal}15`,border:`1px solid ${C.teal}35`,borderRadius:100,padding:'7px 14px',fontSize:12,color:C.teal}}>{i}</span>
+                ))}
+              </div>
+
+              {isPremium&&(tags.zodiac||tags.work.length>0||tags.lifestyle.length>0||tags.looking.length>0)&&(
+                <>
+                  <div style={{height:1,background:C.border,marginBottom:16}}/>
+                  <p style={{fontSize:12,color:C.muted,marginBottom:10}}>perfil premium</p>
+                  <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:20}}>
+                    {tags.zodiac&&<span style={{background:`${C.purple}15`,border:`1px solid ${C.purple}35`,borderRadius:100,padding:'7px 14px',fontSize:12,color:C.purple}}>{tags.zodiac}</span>}
+                    {[...tags.work,...tags.lifestyle,...tags.looking].map(t=>(
+                      <span key={t} style={{background:`${C.purple}15`,border:`1px solid ${C.purple}35`,borderRadius:100,padding:'7px 14px',fontSize:12,color:C.purple}}>{t}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <div style={{height:1,background:C.border,marginBottom:16}}/>
+
+              <p style={{fontSize:12,color:C.muted,marginBottom:10}}>próximas atividades</p>
+              {reserved.length===0
+                ?<div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:20,textAlign:'center',marginBottom:16}}>
+                    <p style={{fontSize:13,color:C.dim,marginBottom:8}}>nenhuma atividade reservada.</p>
+                    <button onClick={()=>setTab('home')} style={{background:'transparent',border:'none',color:C.teal,fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>explorar atividades →</button>
+                  </div>
+                :ALL_ACTS.filter(a=>reserved.includes(a.id)).map(a=>(
+                    <div key={a.id} onClick={()=>{setCurAct(a);setPage('detail');}}
+                      style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:14,marginBottom:8,display:'flex',gap:12,alignItems:'center',cursor:'pointer'}}>
+                      <div style={{width:50,height:50,borderRadius:10,overflow:'hidden',flexShrink:0}}>
+                        <img src={a.img} alt={a.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+                      </div>
+                      <div style={{flex:1,minWidth:0}}>
+                        <p style={{fontSize:14,fontWeight:600,color:'white',marginBottom:2}}>{a.title}</p>
+                        <p style={{fontSize:12,color:C.muted}}>{a.loc} · {a.date}</p>
+                      </div>
+                      <span style={{fontSize:18,color:C.teal}}>›</span>
+                    </div>
+                  ))
+              }
+
+              {!isPremium
+                ?<>
+                    <div style={{height:16}}/>
+                    <div style={{background:'linear-gradient(135deg,rgba(0,178,169,0.08),rgba(123,91,255,0.08))',border:`1px solid rgba(123,91,255,0.2)`,borderRadius:16,padding:18}}>
+                      <p style={{fontSize:14,fontWeight:700,color:'white',marginBottom:4}}>✦ plano premium</p>
+                      <p style={{fontSize:12,color:C.muted,marginBottom:12,lineHeight:1.5}}>matching avançado, perfil verificado e acesso a turmas exclusivas.</p>
+                      <GBtn label="ver benefícios" onClick={()=>{setPremiumStep('benefits');setShowUpgrade(true);}} small/>
+                    </div>
+                  </>
+                :<button onClick={()=>{setPremiumStep('profile');setShowUpgrade(true);}} style={{background:'transparent',border:'none',color:C.purple,fontSize:13,cursor:'pointer',padding:'8px 0',marginTop:4,fontFamily:'inherit'}}>editar perfil premium →</button>
+              }
+              <div style={{height:32}}/>
+            </div>
+          </div>
+        )}
+
+        {/* BOTTOM NAV */}
+        <nav style={{display:'flex',borderTop:`1px solid ${C.border}`,background:C.bg,paddingBottom:'max(env(safe-area-inset-bottom),12px)',paddingTop:10,flexShrink:0}}>
+          {[
+            {id:'home',label:'descobrir',icon:(active)=>(
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.teal:'rgba(255,255,255,0.3)'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill={active?C.teal:'none'}/>
+              </svg>)},
+            {id:'encontros',label:'encontros',icon:(active)=>(
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.teal:'rgba(255,255,255,0.3)'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>)},
+            {id:'perfil',label:'perfil',icon:(active)=>(
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.teal:'rgba(255,255,255,0.3)'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>)},
+          ].map(n=>(
+            <button key={n.id} onClick={()=>setTab(n.id)}
+              style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4,background:'transparent',border:'none',cursor:'pointer',padding:0}}>
+              <div style={{width:34,height:34,borderRadius:10,background:tab===n.id?`${C.teal}18`:'transparent',display:'flex',alignItems:'center',justifyContent:'center',transition:'all 0.2s'}}>
+                {n.icon(tab===n.id)}
+              </div>
+              <span style={{fontSize:10,color:tab===n.id?C.teal:'rgba(255,255,255,0.28)',fontWeight:tab===n.id?600:400}}>{n.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
